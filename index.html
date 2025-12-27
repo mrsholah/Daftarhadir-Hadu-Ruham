@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Daftar Hadir Bani Hadu - Ruham</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px
+}
+form{
+    background:#fff;
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+    border-radius:8px
+}
+h2{text-align:center}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select{width:100%;padding:8px;margin-top:5px}
+button{
+    margin-top:15px;
+    padding:8px 12px;
+    cursor:pointer
+}
+.submit-btn{
+    width:100%;
+    background:#1e88e5;
+    color:#fff;
+    border:none;
+    font-size:16px
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:30px;
+    background:#fff
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    font-size:14px;
+    text-align:center
+}
+th{background:#eee}
+.hapus{background:#e53935;color:#fff;border:none}
+.kirim-all{
+    background:#4a148c;
+    color:#fff;
+    border:none;
+    width:100%;
+    margin-top:20px;
+    font-size:16px
+}
+</style>
+</head>
+
+<body>
+
+<h2>📋 Daftar Hadir<br>Bani Hadu – Ruham</h2>
+
+<form id="form">
+<label>Nama Lengkap</label>
+<input type="text" id="nama" required>
+
+<label>Alamat Dusun</label>
+<input type="text" id="dusun" required>
+
+<label>Provinsi</label>
+<select id="provinsi"></select>
+
+<label>Kabupaten</label>
+<select id="kabupaten"></select>
+
+<label>Kecamatan</label>
+<select id="kecamatan"></select>
+
+<label>Bani</label>
+<select id="bani" onchange="tampilKeturunan()" required>
+<option value="">-- Pilih Bani --</option>
+<option value="hadu">Hadu</option>
+<option value="ruham">Ruham</option>
+</select>
+
+<label>Keturunan</label>
+<select id="keturunan" onchange="tampilKeturunanI()" required></select>
+
+<label>Keturunan I</label>
+<select id="keturunanI"></select>
+
+<label>Keturunan Tambahan</label>
+<input type="text" id="tambahan" placeholder="Jika tidak ada di pilihan">
+
+<button class="submit-btn" type="submit">Tambah Data</button>
+</form>
+
+<table id="tabel">
+<thead>
+<tr>
+<th>No</th>
+<th>Nama</th>
+<th>Dusun</th>
+<th>Wilayah</th>
+<th>Bani</th>
+<th>Keturunan</th>
+<th>Keturunan I</th>
+<th>Tambahan</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<button class="kirim-all" onclick="kirimSemua()">📤 Kirim Semua Data ke Discord</button>
+
+<script>
+// ================= DISCORD =================
+const discordWebhook = "https://discord.com/api/webhooks/1454500777992392849/_E2VdmhzOQiuL1mnFn9R8z7u_JjUgsj8WDnH0a-oqEe-nDl-wQ5MOQ_05n95H8XRy5CG"; // GANTI
+
+// ================= WILAYAH =================
+const api="https://www.emsifa.com/api-wilayah-indonesia/api";
+
+fetch(`${api}/provinces.json`).then(r=>r.json()).then(d=>{
+provinsi.innerHTML="<option>Pilih Provinsi</option>";
+d.forEach(p=>provinsi.innerHTML+=`<option value="${p.id}">${p.name}</option>`);
+});
+
+provinsi.onchange=()=>fetch(`${api}/regencies/${provinsi.value}.json`)
+.then(r=>r.json()).then(d=>{
+kabupaten.innerHTML="<option>Pilih Kabupaten</option>";
+kecamatan.innerHTML="<option>Pilih Kecamatan</option>";
+d.forEach(k=>kabupaten.innerHTML+=`<option value="${k.id}">${k.name}</option>`);
+});
+
+kabupaten.onchange=()=>fetch(`${api}/districts/${kabupaten.value}.json`)
+.then(r=>r.json()).then(d=>{
+kecamatan.innerHTML="<option>Pilih Kecamatan</option>";
+d.forEach(k=>kecamatan.innerHTML+=`<option>${k.name}</option>`);
+});
+
+// ================= NASAB =================
+const dataNasab = {
+hadu:{
+"Fathullah":["Ny. Romlah","K. Abd. Mu'thi","Ny. Juhriyah"],
+"Miftahul Arifin":["Ny. Athiyah","K. Suyuthi","K. Mashduqi","K. Syarqawi","K. Zainullah","K. Ahmad Sufyan","K. Abd. Wafi"],
+"Walija":["Ny. Salhah","Ny. Ruqoyyah","Ny. Maimunah"],
+"Darbisa":["K. Sholihuddin"]
+},
+ruham:{
+"Jamaluddin":["Ny. Latifah","Ny. Rofi'ah","K. Thoha","Ny. Shofiyah","Ny. Mushlihah","Ny. Salma","Ny. Azmaniyah","K. Musyaffa'"],
+"Syamsul Arifin":["K. As'ad","K. Abdurrahman"],
+"Zainuddin":["Ny. Maryam","Ny. Halimatussa'diyah","Ny. Arfiyah","Ny. Alwiyah","Ny. Musarroh","Ny. Muthmainnah","Ny. Munirah","K. Mudlhar","Ny. Mas'udah"],
+"Munawwar":["Ny. Shofiyah","Ny. Nafisah","K. Muh. Ihsan","Ny. Mahmudah","K. Moh. Idris","K. Moh. Syarbini","Ny. Huzaimah","K. Dhofir"],
+"Abd. Lathif":["Nyai Zahrah – K. Syahruddin","K. Zainal Abidin – Ny. Maryam","Ny. Maliha – K. Malik / K. Lazim","K. Rahbini – Ny. Kultsum + Ny. Bunati","K. Abdus Shomad – Ny. Maimunah","Ny. Mughiroh – K. Salim"],
+"Abd. Majid":["K. Afifi","Ny. Maimunah","K. Abdul Adhim","K. Hasyim","K. Zaini","K. Ali Wafa","Ny. Rosyidah","Ny. Muslihah"]
+}
+};
+
+function tampilKeturunan(){
+keturunan.innerHTML="";
+keturunanI.innerHTML="";
+Object.keys(dataNasab[bani.value]).forEach(k=>keturunan.innerHTML+=`<option>${k}</option>`);
+}
+
+function tampilKeturunanI(){
+keturunanI.innerHTML="";
+dataNasab[bani.value][keturunan.value].forEach(n=>keturunanI.innerHTML+=`<option>${n}</option>`);
+}
+
+// ================= STORAGE =================
+let data = JSON.parse(localStorage.getItem("hadir")) || [];
+
+function render(){
+const tbody=tabel.querySelector("tbody");
+tbody.innerHTML="";
+data.forEach((d,i)=>{
+tbody.innerHTML+=`
+<tr>
+<td>${i+1}</td>
+<td>${d.nama}</td>
+<td>${d.dusun}</td>
+<td>${d.wilayah}</td>
+<td>${d.bani}</td>
+<td>${d.keturunan}</td>
+<td>${d.keturunanI}</td>
+<td>${d.tambahan || "-"}</td>
+<td><button class="hapus" onclick="hapus(${i})">Hapus</button></td>
+</tr>`;
+});
+localStorage.setItem("hadir",JSON.stringify(data));
+}
+
+form.onsubmit=e=>{
+e.preventDefault();
+const wilayah=`${provinsi.options[provinsi.selectedIndex].text}, ${kabupaten.options[kabupaten.selectedIndex].text}, ${kecamatan.value}`;
+data.push({
+nama:nama.value,
+dusun:dusun.value,
+wilayah,
+bani:bani.value,
+keturunan:keturunan.value,
+keturunanI:keturunanI.value || "-",
+tambahan:tambahan.value
+});
+render();
+form.reset();
+};
+
+function hapus(i){
+if(confirm("Hapus data ini?")){
+data.splice(i,1);
+render();
+}
+}
+
+// ================= KIRIM SEMUA =================
+function kirimSemua(){
+if(data.length===0) return alert("Data masih kosong");
+
+let teks="📋 **DAFTAR HADIR BANI HADU – RUHAM**\n\n";
+data.forEach((d,i)=>{
+teks+=`${i+1}. ${d.nama}
+Dusun: ${d.dusun}
+Wilayah: ${d.wilayah}
+Bani: ${d.bani}
+Keturunan: ${d.keturunan}
+Keturunan I: ${d.keturunanI}
+Tambahan: ${d.tambahan || "-"}\n\n`;
+});
+
+fetch(discordWebhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({content:teks})
+});
+
+alert("Semua data terkirim ke Discord");
+}
+
+render();
+</script>
+
+</body>
+</html>
